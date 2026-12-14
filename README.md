@@ -26,6 +26,7 @@ checked locally.
 Supports Python 3.9+ (`requires-python = ">=3.9"`). CI itself runs and is verified against
 Python 3.12 only — no version matrix — but installs and the full test suite have been manually
 verified clean on 3.9, 3.10, 3.11, and 3.12 before each release that touches this floor.
+The `llm` extra requires Python 3.10+ because it depends on Anthropic SDK 2.15 or later.
 
 ## Install
 
@@ -171,6 +172,11 @@ llm = ClaudeProvider()    # needs ANTHROPIC_API_KEY
 llm = OpenAIProvider()    # needs OPENAI_API_KEY
 llm = OllamaProvider()    # needs Ollama running locally
 ```
+
+`ClaudeProvider` uses default sampling because the current Anthropic Messages API (`2026-10-21`)
+no longer accepts `temperature`, `top_p`, or `top_k`. It accepts `temperature` in `generate()`
+and `chat()` for existing callers and ignores it. `OpenAIProvider` and `OllamaProvider` still
+honor `temperature`.
 
 ## Benchmarks
 
