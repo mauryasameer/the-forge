@@ -7,7 +7,7 @@ scikit-learn==1.9.0
 # LLM providers (install what you need)
 anthropic==2.15.0
 openai==3.61.0
-ollama==0.6.2
+ollama==0.6.5
 
 # Stats / time-series
 statsmodels==0.15.0
