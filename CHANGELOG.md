@@ -3,6 +3,18 @@
 All notable changes to this project will be documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+- The `llm` extra installs anthropic >= 2.15 on Python 3.10+ and keeps anthropic < 2 on Python 3.9 (anthropic 2.x requires Python 3.10); ClaudeProvider sends no sampling parameters, so it works with both.
+### Fixed
+- `ClaudeProvider` uses default sampling with the SDK's default Anthropic API version, which no longer accepts `temperature`, `top_p`, or `top_k`. It accepts and ignores the `temperature` keyword and logs a debug message once per instance when it is supplied. `OpenAIProvider` and `OllamaProvider` still honor `temperature`.
+
+### Changed
+- The `llm` extra requires Anthropic SDK 2.15 or later, which requires Python 3.10 or later.
+
+### Added
+- Offline Claude and OpenAI provider contract tests that exercise request serialization and response parsing through the real SDKs.
+
 ## [1.10.4] - 2026-09-17
 ### Added
 - Repository hero artwork for the README and social-preview use.

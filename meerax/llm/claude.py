@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import logging
 import os
+from threading import Lock
 from typing import Any
 
 from meerax.llm.base import LLMProvider, LLMResponse, encode_image
+
+logger = logging.getLogger(__name__)
 
 
 class ClaudeProvider(LLMProvider):
@@ -27,6 +31,8 @@ class ClaudeProvider(LLMProvider):
         self._client = anthropic.Anthropic(api_key=api_key or os.environ["ANTHROPIC_API_KEY"])
         self._model = model
         self._max_tokens = max_tokens
+        self._sampling_log_lock = Lock()
+        self._logged_default_sampling = False
 
     def generate(
         self,
@@ -65,7 +71,13 @@ class ClaudeProvider(LLMProvider):
         if system:
             params["system"] = system
         if "temperature" in kwargs:
-            params["temperature"] = kwargs["temperature"]
+            with self._sampling_log_lock:
+                should_log = not self._logged_default_sampling
+                self._logged_default_sampling = True
+            if should_log:
+                logger.debug(
+                    "Ignoring temperature because Claude uses default sampling on the current Anthropic API version."
+                )
         response = self._client.messages.create(**params)
         return LLMResponse(
             content=response.content[0].text,
